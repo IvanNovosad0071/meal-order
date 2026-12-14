@@ -184,16 +184,20 @@ function msg(t,ok){$('msg').innerHTML=t?'<div class="msg '+(ok?'ok':'err')+'">'+
 function ask(text){return new Promise(res=>{$('ovText').textContent=text;$('ov').hidden=false;const done=v=>{$('ov').hidden=true;$('ovYes').onclick=$('ovNo').onclick=null;res(v)};$('ovYes').onclick=()=>done(true);$('ovNo').onclick=()=>done(false)})}
 
 const GAS=!!(window.google&&google.script&&google.script.run);
+function jsonp(payload){return new Promise((res,rej)=>{
+  const cb='mealcb'+Date.now()+Math.floor(Math.random()*1e6),u=new URL(S.api),sc=document.createElement('script');
+  u.searchParams.set('cb',cb);u.searchParams.set('p',JSON.stringify(payload));
+  const done=()=>{delete window[cb];sc.remove();clearTimeout(t)};
+  const t=setTimeout(()=>{done();rej(new Error('Скрипт Google не відповідає.'))},40000);
+  window[cb]=j=>{done();res(j)};
+  sc.onerror=()=>{done();rej(new Error('Немає зв\'язку зі скриптом Google. Відкрийте адресу скрипта в браузері: якщо просить увійти, у розгортанні має бути «Хто має доступ: Усі».'))};
+  sc.src=u.toString();document.head.appendChild(sc);
+})}
 async function api(body,get){
   if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(j=>j&&j.error?rej(new Error(j.error)):res(j)).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).api(body||get));
   if(!S.api)throw new Error('Не вказано адресу скрипта. Відкрийте «Налаштування».');
-  let r;
-  try{
-  if(get){const u=new URL(S.api);Object.entries(get).forEach(([k,v])=>u.searchParams.set(k,v));r=await fetch(u,{redirect:'follow'})}
-  else r=await fetch(S.api,{method:'POST',body:JSON.stringify(body),redirect:'follow'});
-  }catch(e){throw new Error('Немає зв\'язку зі скриптом Google. Перевірте, що в розгортанні «Хто має доступ: Усі» і розгорнуто новий Code.gs.')}
-  let j;try{j=await r.json()}catch(e){throw new Error('Скрипт відповів не тим. Перевірте, що розгорнуто новий Code.gs.')}
-  if(j.error)throw new Error(j.error);
+  const j=await jsonp(body||get);
+  if(j&&j.error)throw new Error(j.error);
   return j;
 }
 
