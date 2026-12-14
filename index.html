@@ -73,6 +73,7 @@ tfoot th{border-bottom:0}
 .plist{display:flex;flex-wrap:wrap;gap:8px}
 .load{opacity:.6;pointer-events:none}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.vb{display:inline-block;font-weight:700;border-radius:6px;padding:2px 9px;border:1px solid rgba(0,0,0,.12)}.vil b .vb{font-size:17px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -114,7 +115,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100
     </div>
     <div class="card">
       <h2>4. Хто <span id="selCount"></span></h2>
-      <input id="q" type="search" placeholder="Пошук за прізвищем або посадою">
+      <input id="q" type="search" placeholder="Пошук за прізвищем">
       <div class="row">
         <button class="link" id="mine">Вибрати моїх (як минулого разу)</button>
         <button class="link" id="none">Зняти все</button>
@@ -254,9 +255,11 @@ function renderPeople(){
   const list=people().filter(p=>!q||(p.n+' '+p.p).toLowerCase().includes(q));
   if(!S.data){$('people').innerHTML='<p class="muted">Немає даних з таблиці.</p>';return}
   $('people').innerHTML=list.map(p=>{const has=Object.keys(p.m).length>0;
-    return '<label class="person'+(has?' has':'')+'"><input type="checkbox" data-n="'+esc(p.n)+'"'+(S.sel.has(p.n)?' checked':'')+'><div><div class="n">'+esc(p.n)+(has?'<span class="done">замовлено</span>':'')+'</div><div class="p">'+esc(p.p)+'</div><div>'+tags(p)+'</div></div></label>'}).join('')||'<p class="muted">Нікого не знайдено.</p>';
+    return '<label class="person'+(has?' has':'')+'"><input type="checkbox" data-n="'+esc(p.n)+'"'+(S.sel.has(p.n)?' checked':'')+'><div><div class="n">'+esc(p.n)+(has?'<span class="done">замовлено</span>':'')+'</div><div>'+tags(p)+'</div></div></label>'}).join('')||'<p class="muted">Нікого не знайдено.</p>';
   $('selCount').textContent=S.sel.size?'(вибрано '+S.sel.size+')':'';
 }
+function vb(n){const pl=places().find(p=>p.name===n),bg=pl&&pl.bg&&pl.bg!=='#ffffff'?pl.bg:'var(--gs)',fg=pl&&pl.bg&&pl.bg!=='#ffffff'?(pl.fg||'#000'):'var(--g)';
+  return '<span class="vb" style="background:'+bg+';color:'+fg+'">'+esc(n)+'</span>'}
 function renderSum(){
   const P=people(),pl={};
   P.forEach(p=>MEALS.forEach(([k])=>{const v=p.m[k];if(!v)return;(pl[v]=pl[v]||{b:0,l:0,v:0,p:0,who:{}})[k]++;(pl[v].who[k]=pl[v].who[k]||[]).push(p)}));
@@ -264,9 +267,9 @@ function renderSum(){
   if(!names.length){$('sumTbl').innerHTML=$('sumList').innerHTML='<p class="muted">На цей день замовлень ще немає.</p>';return}
   const T={b:0,l:0,v:0,p:0};names.forEach(n=>MEALS.forEach(([k])=>T[k]+=pl[n][k]));
   $('sumTbl').innerHTML='<table class="rep"><thead><tr><th>Село</th>'+MEALS.map(([,t])=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+
-    names.map(n=>'<tr><td>'+esc(n)+'</td>'+MEALS.map(([k])=>'<td>'+(pl[n][k]||'')+'</td>').join('')+'</tr>').join('')+
+    names.map(n=>'<tr><td>'+vb(n)+'</td>'+MEALS.map(([k])=>'<td>'+(pl[n][k]||'')+'</td>').join('')+'</tr>').join('')+
     '<tr class="tot"><td>Усього</td>'+MEALS.map(([k])=>'<td>'+T[k]+'</td>').join('')+'</tr></tbody></table>';
-  $('sumList').innerHTML=names.map(n=>'<div class="vil"><b>'+esc(n)+'</b>'+MEALS.filter(([k])=>pl[n].who[k]).map(([k,t])=>'<div class="ml">'+t+' · '+pl[n][k]+'</div><ol>'+pl[n].who[k].map(p=>'<li>'+esc(p.n)+'<span>'+esc(p.p)+(p.w[k]&&p.w[k]!=='з таблиці'?' · замовив(ла) '+esc(p.w[k]):'')+'</span></li>').join('')+'</ol>').join('')+'</div>').join('');
+  $('sumList').innerHTML=names.map(n=>'<div class="vil"><b>'+vb(n)+'</b>'+MEALS.filter(([k])=>pl[n].who[k]).map(([k,t])=>'<div class="ml">'+t+' · '+pl[n][k]+'</div><ol>'+pl[n].who[k].map(p=>'<li>'+esc(p.n)+(p.w[k]&&p.w[k]!=='з таблиці'?'<span>замовив(ла) '+esc(p.w[k])+'</span>':'')+'</li>').join('')+'</ol>').join('')+'</div>').join('');
 }
 function render(){renderMeals();renderPlaces();renderPeople();renderSum()}
 
