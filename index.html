@@ -133,6 +133,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100
   </section>
 
   <section id="vSum" hidden>
+    <a class="btn main" id="openSheet" href="#" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:12px">📄 Відкрити таблицю <span id="openTab" style="margin-left:6px"></span></a>
     <div class="card">
       <h2>День</h2>
       <div class="chips" id="quick2"></div>
@@ -259,7 +260,11 @@ function renderPeople(){
 }
 function vb(n){const pl=places().find(p=>p.name===n),bg=pl&&pl.bg&&pl.bg!=='#ffffff'?pl.bg:'var(--gs)',fg=pl&&pl.bg&&pl.bg!=='#ffffff'?(pl.fg||'#000'):'var(--g)';
   return '<span class="vb" style="background:'+bg+';color:'+fg+'">'+esc(n)+'</span>'}
-function renderSum(){
+const SHEET_URL='https://docs.google.com/spreadsheets/d/1OuCKjs0PekcwQTtwKmh7gtBhc4ObBiJYgQXxQsOb-dA/edit';
+const GIDS={"01.12":157554702,"02.12":313811466,"03.12":1683981445,"04.12":1483261383,"05.12":2107471782,"06.12":1808963408,"07.12":414173924,"08.12":1273016879,"09.12":1578585725,"10.12":1764463382,"11.12":417165133,"12.12":160688814,"13.12":1827374616,"14.12":1921352755,"15.12":29756610,"16.12":1345076096,"17.12":1726354126,"18.12":1596374779,"19.12":1364485589,"20.12":1355015660,"21.12":1079463671,"22.12":1335777950,"23.12":1917673780,"24.12":962323659,"25.12":1009620453,"26.12":745916511,"27.12":1133634051,"28.12":1132580364,"29.12":810076726,"30.12":28932678,"31.12":1791099900};
+function sheetLink(){const t=tabOf(S.day),g=(S.data&&S.data.gid!=null)?S.data.gid:GIDS[t];const base=(S.data&&S.data.url)||SHEET_URL;
+  $('openSheet').href=base+(g!=null?'#gid='+g:'');$('openTab').textContent='· '+t}
+function renderSum(){sheetLink();
   const P=people(),pl={};
   P.forEach(p=>MEALS.forEach(([k])=>{const v=p.m[k];if(!v)return;(pl[v]=pl[v]||{b:0,l:0,v:0,p:0,who:{}})[k]++;(pl[v].who[k]=pl[v].who[k]||[]).push(p)}));
   const names=Object.keys(pl).sort((a,b)=>a.localeCompare(b,'uk'));
