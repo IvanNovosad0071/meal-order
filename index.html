@@ -125,6 +125,8 @@ tfoot th{border-bottom:0}
         <div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn ghost" id="addNo">Відміна</button><button class="btn main" id="addYes">Додати</button></div>
       </div>
     </div>
+    <button class="btn sec" id="undoBtn" style="width:100%;margin-bottom:10px" hidden>↩ Скасувати внесення</button>
+    <p class="muted" id="undoNote" hidden style="margin-top:-4px"></p>
     <p class="muted">Ви: <b id="whoLbl"></b> · <button class="link" id="whoChange">змінити</button></p>
   </section>
 
@@ -276,11 +278,33 @@ async function save(clear){
   if(clear&&!await ask('Скасувати '+meals.map(k=>MEALS.find(m=>m[0]===k)[1].toLowerCase()).join(', ')+' для '+sel.length+' осіб на '+tabOf(S.day)+'?'))return;
   S.busy=true;$('saveBtn').disabled=$('cancelBtn').disabled=true;$('saveBtn').textContent='Записую…';
   try{
+    const prev={tab:tabOf(S.day),day:S.day,place,clear,meals,people:sel.map(p=>({n:p.n,m:Object.assign({},p.m)}))};
     const d=await api({a:'save',tab:tabOf(S.day),who:S.who,place,meals,people:sel.map(p=>({n:p.n,row:p.row}))});
+    ls.set('undo',prev);renderUndo();
     S.data=d;ls.set('mine',[...S.sel]);if(place)ls.set('place',place);
     msg((clear?'Скасовано':'Записано в таблицю')+' для '+sel.length+' осіб ('+tabOf(S.day)+').',true);S.sel.clear();render();
   }catch(e){msg('Не вдалося записати: '+e.message)}
   S.busy=false;$('saveBtn').disabled=$('cancelBtn').disabled=false;$('saveBtn').textContent='Замовити';
+}
+function renderUndo(){
+  const u=ls.get('undo',null);$('undoBtn').hidden=$('undoNote').hidden=!u;
+  if(u)$('undoNote').textContent='Останнє внесення ('+u.tab+'): '+(u.clear?'скасування':u.place)+' · '+u.meals.map(k=>MEALS.find(m=>m[0]===k)[1].toLowerCase()).join(', ')+' · '+u.people.length+' ос.';
+}
+async function undo(){
+  const u=ls.get('undo',null);if(!u||S.busy)return;
+  if(!await ask('Скасувати останнє внесення ('+u.tab+', '+u.people.length+' ос.) і повернути, як було?'))return;
+  S.busy=true;$('undoBtn').disabled=true;
+  try{
+    // групуємо за тим, що стояло до внесення: для кожного прийому їжі і попереднього села окремий запит
+    const groups={};
+    u.people.forEach(p=>u.meals.forEach(k=>{const v=p.m[k]||'';const key=k+'\u0001'+v;(groups[key]=groups[key]||[]).push({n:p.n})}));
+    let d=null;
+    for(const key of Object.keys(groups)){const [k,v]=key.split('\u0001');d=await api({a:'save',tab:u.tab,who:S.who,place:v,meals:[k],people:groups[key]})}
+    ls.set('undo',null);renderUndo();
+    if(d&&u.tab===tabOf(S.day)){S.data=d;render()}else if(u.day)setDay(u.day);
+    msg('Останнє внесення скасовано, у таблиці повернуто, як було.',true);
+  }catch(e){msg('Не вдалося скасувати: '+e.message)}
+  S.busy=false;$('undoBtn').disabled=false;
 }
 async function addPerson(){
   const n=$('addN').value.trim(),p=$('addP').value.trim();if(!n)return msg('Вкажіть ПІБ.');
@@ -306,6 +330,7 @@ $('saveBtn').onclick=()=>save(false);$('cancelBtn').onclick=()=>save(true);
 $('addOpen').onclick=()=>{$('addForm').hidden=false;$('addOpen').hidden=true;$('addN').focus()};
 $('addNo').onclick=()=>{$('addForm').hidden=true;$('addOpen').hidden=false};
 $('addYes').onclick=addPerson;
+$('undoBtn').onclick=undo;renderUndo();
 $('whoOk').onclick=()=>{const v=$('whoIn').value.trim();if(!v)return;S.who=v;ls.set('who',v);$('whoLbl').textContent=v;show('order')};
 $('whoChange').onclick=()=>{S.who='';$('whoIn').value=ls.get('who','');show('order')};
 $('apiOk').onclick=()=>{S.api=$('apiIn').value.trim();ls.set('api',S.api);msg('Адресу збережено.',true);load()};
