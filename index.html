@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Замовлення харчування</title>
+<meta name="theme-color" content="#2e7d32">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday canteen order slip for field staff: plain, quick, certain
+   IDEA   the daily canteen sheet, turned into four taps on a phone
+   PICTURE the order form itself: day, meal, village, people, one big button
+   COLOUR white / night; leaf green header and buttons, pale green tags, red for cancel
+   TYPE   Rubik 700 headings + Rubik 400
+   LAYOUT one calm column of cards, sticky action bar, tabs under the header */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f4,#0e1711);--card:light-dark(#fff,#16211a);--ink:light-dark(#18221c,#e9f1ea);--mute:light-dark(#5f6d64,#9fb3a6);--g:light-dark(#2e7d32,#4fbf6c);--gh:light-dark(#2e7d32,#1d4d27);--gs:light-dark(#e8f5e9,#1b2e20);--line:light-dark(#dde3de,#2a3a2f);--red:light-dark(#c62828,#ff7a6b);--redl:light-dark(#ffebee,#3a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--gh);color:#fff;padding:12px 16px 0;position:sticky;top:0;z-index:6}
+header h1{margin:0;font-size:20px;font-weight:700;line-height:1.2}
+header small{opacity:.85;font-size:13px}
+.hin{max-width:640px;margin:0 auto;text-align:center}
+header h1{font-size:22px}
+.tabs{display:flex;gap:4px;margin:8px auto 0;max-width:640px}
+.tabs button{flex:1;background:none;border:0;color:#fff;opacity:.75;padding:10px 4px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer;font-weight:500}
+.tabs button[aria-selected=true]{opacity:1;border-color:#fff}
+main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
+.now{background:var(--gs);color:var(--g);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-weight:500}
+.rep table{font-size:14px}.rep td,.rep th{padding:6px 3px}.rep td:first-child{white-space:normal}
+.rep .tot td{font-weight:700;border-bottom:0}
+.card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--mute);font-weight:500}
+@media(min-width:700px){main{padding-top:20px}.card{padding:16px 18px;border-radius:14px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:9px 15px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+select,input[type=text],input[type=date],input[type=search],textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:var(--card);min-height:46px}
+textarea{min-height:240px;line-height:1.5}
+:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--g);font-size:14px;padding:8px 0;min-height:40px;cursor:pointer;text-decoration:underline}
+.person{display:flex;align-items:flex-start;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.person:last-child{border-bottom:0}
+.person.has{background:var(--gs);border-radius:10px;border-bottom-color:transparent;margin-bottom:2px}
+.done{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--g);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.person input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--g)}
+.n{font-weight:500}.p{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;background:var(--gs);color:var(--g);border-radius:6px;padding:1px 7px;margin:3px 4px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.bar .in{max-width:640px;margin:auto;display:flex;gap:8px}
+.btn{flex:1;border:0;border-radius:10px;padding:14px;min-height:50px;font-size:16px;font-weight:700;cursor:pointer}
+.btn.main{background:var(--g);color:#fff}
+.btn.sec{background:var(--card);color:var(--red);border:1px solid var(--red);flex:.6}
+.btn.ghost{background:var(--card);color:var(--g);border:1px solid var(--g)}
+.btn:disabled{opacity:.5;cursor:default}
+.addp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:50px;border:2px dashed var(--g);border-radius:10px;background:var(--gs);color:var(--g);font-weight:700;font-size:16px;cursor:pointer}
+.addp span{font-size:26px;line-height:1}
+.msg{padding:10px 12px;border-radius:8px;margin-bottom:12px;white-space:pre-line}
+.ok{background:var(--gs);color:var(--g)}.err{background:var(--redl);color:var(--red)}
+.muted{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+tfoot th{border-bottom:0}
+.vil{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.vil:first-child{margin-top:0;padding-top:0;border-top:0}.vil b{display:block;font-size:17px;margin-bottom:4px}.vil .ml{font-size:14px;font-weight:500;color:var(--g);margin-top:6px}.vil ol{margin:4px 0 0;padding-left:26px}.vil li{padding:3px 0}.vil li span{display:block;font-size:13px;color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+.dlg{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:520px}
+.dlg p{margin:0 0 14px;font-size:17px}
+.dlg .in{display:flex;gap:8px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--line);vertical-align:-2px;margin-right:6px}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.load{opacity:.6;pointer-events:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <h1>Замовлення харчування</h1>
+  <small>База Людвище · <span id="hdrDay">…</span> <span id="st"></span></small>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-v="order">Замовити</button>
+    <button role="tab" aria-selected="false" data-v="sum">Зведення</button>
+    <button role="tab" aria-selected="false" data-v="set">Налаштування</button>
+  </div>
+</div></header>
+
+<main>
+  <div id="msg"></div>
+
+  <section id="vWho" class="card" hidden>
+    <h2>Як вас звати?</h2>
+    <input id="whoIn" type="text" placeholder="Напр. Дзьоба В." autocomplete="name">
+    <p class="muted">Прізвище записується в таблицю біля кожного вашого замовлення і потрапляє у звіт.</p>
+    <button class="btn main" style="width:100%" id="whoOk">Далі</button>
+  </section>
+
+  <section id="vOrder" hidden>
+    <div class="card">
+      <h2>1. День</h2>
+      <div class="chips" id="quick"></div>
+      <input type="date" id="dayIn" style="margin-top:8px">
+    </div>
+    <div class="card">
+      <h2>2. Що замовляємо</h2>
+      <div class="chips" id="meals"></div>
+    </div>
+    <div class="card">
+      <h2>3. Населений пункт</h2>
+      <select id="place"></select>
+    </div>
+    <div class="card">
+      <h2>4. Хто <span id="selCount"></span></h2>
+      <input id="q" type="search" placeholder="Пошук за прізвищем або посадою">
+      <div class="row">
+        <button class="link" id="mine">Вибрати моїх (як минулого разу)</button>
+        <button class="link" id="none">Зняти все</button>
+      </div>
+      <div id="people"><p class="muted">Завантаження…</p></div>
+      <button class="addp" id="addOpen"><span>+</span> Додати людину</button>
+      <div id="addForm" hidden>
+        <input id="addN" type="text" placeholder="Прізвище, ім'я, по батькові" style="margin-top:10px">
+        <input id="addP" type="text" placeholder="Посада (необов'язково)" style="margin-top:8px">
+        <div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn ghost" id="addNo">Відміна</button><button class="btn main" id="addYes">Додати</button></div>
+      </div>
+    </div>
+    <p class="muted">Ви: <b id="whoLbl"></b> · <button class="link" id="whoChange">змінити</button></p>
+  </section>
+
+  <section id="vSum" hidden>
+    <div class="card">
+      <h2>День</h2>
+      <div class="chips" id="quick2"></div>
+      <input type="date" id="dayIn2" style="margin-top:8px">
+    </div>
+    <div class="card">
+      <h2>Скільки порцій по селах</h2>
+      <div id="sumTbl"></div>
+    </div>
+    <div class="card">
+      <h2>Хто де їсть</h2>
+      <div id="sumList"></div>
+    </div>
+  </section>
+
+  <section id="vSet" hidden>
+    <div class="card">
+      <h2>Адреса скрипта Google (веб-застосунок …/exec)</h2>
+      <input id="apiIn" type="text" placeholder="https://script.google.com/macros/s/…/exec">
+      <button class="btn main" style="width:100%;margin-top:10px" id="apiOk">Зберегти</button>
+      <p class="muted" style="margin-bottom:0">Зазвичай уже вписана. Міняти треба, лише якщо скрипт розгорнули заново.</p>
+    </div>
+    <div class="card">
+      <h2>Таблиця нового місяця</h2>
+      <input id="sheetIn" type="text" placeholder="Посилання на Google-таблицю">
+      <input id="pinIn" type="password" inputmode="numeric" placeholder="PIN адміністратора" style="margin-top:8px">
+      <button class="btn main" style="width:100%;margin-top:10px" id="sheetOk">Перемкнути таблицю</button>
+      <p class="muted" style="margin-bottom:0">Таблиця має бути доступна власнику скрипта.</p>
+    </div>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden><div class="in">
+  <button class="btn sec" id="cancelBtn">Скасувати</button>
+  <button class="btn main" id="saveBtn">Замовити</button>
+</div></div>
+
+<div class="ov" id="ov" hidden><div class="dlg">
+  <p id="ovText"></p>
+  <div class="in"><button class="btn ghost" id="ovNo">Ні</button><button class="btn main" id="ovYes">Так</button></div>
+</div></div>
+
+<script src="config.js"></script>
+<script>
+{
+const MEALS=[['b','Сніданок'],['l','Обід'],['v','Вечеря'],['p','Пайок']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const tabOf=s=>{const [y,m,d]=s.split('-');return d+'.'+m};
+
+const qp=new URLSearchParams(location.search);
+if(qp.get('api'))ls.set('api',qp.get('api'));
+const S={api:ls.get('api','')||(window.MEAL_API||''),day:addDays(0),data:null,meals:new Set(ls.get('meals',[])),sel:new Set(),who:ls.get('who',''),view:'order',busy:false,req:0};
+
+function msg(t,ok){$('msg').innerHTML=t?'<div class="msg '+(ok?'ok':'err')+'">'+esc(t)+'</div>':'';if(t)scrollTo(0,0)}
+function ask(text){return new Promise(res=>{$('ovText').textContent=text;$('ov').hidden=false;const done=v=>{$('ov').hidden=true;$('ovYes').onclick=$('ovNo').onclick=null;res(v)};$('ovYes').onclick=()=>done(true);$('ovNo').onclick=()=>done(false)})}
+
+const GAS=!!(window.google&&google.script&&google.script.run);
+async function api(body,get){
+  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(j=>j&&j.error?rej(new Error(j.error)):res(j)).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).api(body||get));
+  if(!S.api)throw new Error('Не вказано адресу скрипта. Відкрийте «Налаштування».');
+  let r;
+  if(get){const u=new URL(S.api);Object.entries(get).forEach(([k,v])=>u.searchParams.set(k,v));r=await fetch(u,{redirect:'follow'})}
+  else r=await fetch(S.api,{method:'POST',body:JSON.stringify(body),redirect:'follow'});
+  const j=await r.json();
+  if(j.error)throw new Error(j.error);
+  return j;
+}
+
+function show(v){
+  S.view=v;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  const noWho=!S.who&&v!=='set';
+  $('vWho').hidden=!noWho;$('vOrder').hidden=noWho||v!=='order';$('vSum').hidden=noWho||v!=='sum';$('vSet').hidden=v!=='set';
+  $('bar').hidden=noWho||v!=='order';
+  if(v==='set'){$('apiIn').value=S.api}
+}
+function chips(id){
+  const lab=['Сьогодні','Завтра','Післязавтра'];
+  $(id).innerHTML=lab.map((t,i)=>{const d=addDays(i);return '<button class="chip" data-d="'+d+'" aria-pressed="'+(S.day===d)+'">'+t+'</button>'}).join('');
+}
+function setDay(d){
+  if(!d)return;S.day=d;$('dayIn').value=$('dayIn2').value=d;chips('quick');chips('quick2');
+  $('hdrDay').textContent=tabOf(d);S.sel.clear();load();
+}
+async function load(quiet){
+  if(quiet&&(S.busy||document.hidden))return;
+  const my=++S.req;if(!quiet){$('st').textContent='· завантажую…';$('people').classList.add('load')}
+  try{
+    const d=await api(null,{a:'day',tab:tabOf(S.day)});
+    if(my!==S.req)return;
+    S.data=d;
+    $('st').textContent=d.missing?'· вкладки '+d.tab+' немає':'· оновлено '+new Date().toTimeString().slice(0,5);
+    if(d.missing)msg('У таблиці немає вкладки '+d.tab+'. Спершу створіть її в таблиці.');else if($('msg').querySelector('.err'))msg('');
+  }catch(e){if(my!==S.req)return;S.data=null;$('st').textContent='· немає зв\'язку';msg(e.message)}
+  $('people').classList.remove('load');
+  if(quiet){const pos=scrollY;renderPeople();renderSum();renderPlacesKeep();scrollTo(0,pos)}else render();
+}
+function renderPlacesKeep(){const v=$('place').value;renderPlaces();if(v)$('place').value=v}
+setInterval(()=>load(true),20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
+function places(){return (S.data&&S.data.places)||[]}
+function people(){return (S.data&&S.data.people)||[]}
+function renderMeals(){$('meals').innerHTML=MEALS.map(([k,t])=>'<button class="chip" data-m="'+k+'" aria-pressed="'+S.meals.has(k)+'">'+t+'</button>').join('')}
+function renderPlaces(){
+  const cur=$('place').value||ls.get('place','');
+  $('place').innerHTML='<option value="">— оберіть —</option>'+places().map(p=>'<option'+(p.name===cur?' selected':'')+'>'+esc(p.name)+'</option>').join('');
+}
+function tags(o){return MEALS.filter(([k])=>o.m&&o.m[k]).map(([k,t])=>'<span class="tag">'+t+': '+esc(o.m[k])+'</span>').join('')}
+function renderPeople(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=people().filter(p=>!q||(p.n+' '+p.p).toLowerCase().includes(q));
+  if(!S.data){$('people').innerHTML='<p class="muted">Немає даних з таблиці.</p>';return}
+  $('people').innerHTML=list.map(p=>{const has=Object.keys(p.m).length>0;
+    return '<label class="person'+(has?' has':'')+'"><input type="checkbox" data-n="'+esc(p.n)+'"'+(S.sel.has(p.n)?' checked':'')+'><div><div class="n">'+esc(p.n)+(has?'<span class="done">замовлено</span>':'')+'</div><div class="p">'+esc(p.p)+'</div><div>'+tags(p)+'</div></div></label>'}).join('')||'<p class="muted">Нікого не знайдено.</p>';
+  $('selCount').textContent=S.sel.size?'(вибрано '+S.sel.size+')':'';
+}
+function renderSum(){
+  const P=people(),pl={};
+  P.forEach(p=>MEALS.forEach(([k])=>{const v=p.m[k];if(!v)return;(pl[v]=pl[v]||{b:0,l:0,v:0,p:0,who:{}})[k]++;(pl[v].who[k]=pl[v].who[k]||[]).push(p)}));
+  const names=Object.keys(pl).sort((a,b)=>a.localeCompare(b,'uk'));
+  if(!names.length){$('sumTbl').innerHTML=$('sumList').innerHTML='<p class="muted">На цей день замовлень ще немає.</p>';return}
+  const T={b:0,l:0,v:0,p:0};names.forEach(n=>MEALS.forEach(([k])=>T[k]+=pl[n][k]));
+  $('sumTbl').innerHTML='<table class="rep"><thead><tr><th>Село</th>'+MEALS.map(([,t])=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+
+    names.map(n=>'<tr><td>'+esc(n)+'</td>'+MEALS.map(([k])=>'<td>'+(pl[n][k]||'')+'</td>').join('')+'</tr>').join('')+
+    '<tr class="tot"><td>Усього</td>'+MEALS.map(([k])=>'<td>'+T[k]+'</td>').join('')+'</tr></tbody></table>';
+  $('sumList').innerHTML=names.map(n=>'<div class="vil"><b>'+esc(n)+'</b>'+MEALS.filter(([k])=>pl[n].who[k]).map(([k,t])=>'<div class="ml">'+t+' · '+pl[n][k]+'</div><ol>'+pl[n].who[k].map(p=>'<li>'+esc(p.n)+'<span>'+esc(p.p)+(p.w[k]&&p.w[k]!=='з таблиці'?' · замовив(ла) '+esc(p.w[k]):'')+'</span></li>').join('')+'</ol>').join('')+'</div>').join('');
+}
+function render(){renderMeals();renderPlaces();renderPeople();renderSum()}
+
+async function save(clear){
+  if(S.busy)return;
+  if(!S.data||S.data.missing)return msg('Немає вкладки цього дня в таблиці.');
+  const meals=[...S.meals],place=clear?'':$('place').value,sel=people().filter(p=>S.sel.has(p.n));
+  if(!meals.length)return msg('Оберіть, що замовляємо: сніданок, обід, вечерю чи пайок.');
+  if(!clear&&!place)return msg('Оберіть населений пункт.');
+  if(!sel.length)return msg('Відмітьте людей у списку.');
+  if(clear&&!await ask('Скасувати '+meals.map(k=>MEALS.find(m=>m[0]===k)[1].toLowerCase()).join(', ')+' для '+sel.length+' осіб на '+tabOf(S.day)+'?'))return;
+  S.busy=true;$('saveBtn').disabled=$('cancelBtn').disabled=true;$('saveBtn').textContent='Записую…';
+  try{
+    const d=await api({a:'save',tab:tabOf(S.day),who:S.who,place,meals,people:sel.map(p=>({n:p.n,row:p.row}))});
+    S.data=d;ls.set('mine',[...S.sel]);if(place)ls.set('place',place);
+    msg((clear?'Скасовано':'Записано в таблицю')+' для '+sel.length+' осіб ('+tabOf(S.day)+').',true);S.sel.clear();render();
+  }catch(e){msg('Не вдалося записати: '+e.message)}
+  S.busy=false;$('saveBtn').disabled=$('cancelBtn').disabled=false;$('saveBtn').textContent='Замовити';
+}
+async function addPerson(){
+  const n=$('addN').value.trim(),p=$('addP').value.trim();if(!n)return msg('Вкажіть ПІБ.');
+  $('addYes').disabled=true;
+  try{const r=await api({a:'add',name:n,pos:p,who:S.who});$('addN').value=$('addP').value='';$('addForm').hidden=true;$('addOpen').hidden=false;
+    msg(n+' додано в таблицю (вкладок: '+r.added+').',true);S.sel.add(n);await load()}
+  catch(e){msg('Не вдалося додати: '+e.message)}
+  $('addYes').disabled=false;
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.v)return show(t.dataset.v);
+  if(t.dataset.d)return setDay(t.dataset.d);
+  if(t.dataset.m){S.meals.has(t.dataset.m)?S.meals.delete(t.dataset.m):S.meals.add(t.dataset.m);ls.set('meals',[...S.meals]);return renderMeals()}
+});
+$('people').addEventListener('change',e=>{const c=e.target;if(!c.dataset.n)return;c.checked?S.sel.add(c.dataset.n):S.sel.delete(c.dataset.n);$('selCount').textContent=S.sel.size?'(вибрано '+S.sel.size+')':''});
+$('q').oninput=renderPeople;
+$('dayIn').onchange=e=>setDay(e.target.value);$('dayIn2').onchange=e=>setDay(e.target.value);
+$('mine').onclick=()=>{const names=new Set(people().map(p=>p.n));ls.get('mine',[]).forEach(n=>names.has(n)&&S.sel.add(n));renderPeople()};
+$('none').onclick=()=>{S.sel.clear();renderPeople()};
+$('saveBtn').onclick=()=>save(false);$('cancelBtn').onclick=()=>save(true);
+$('addOpen').onclick=()=>{$('addForm').hidden=false;$('addOpen').hidden=true;$('addN').focus()};
+$('addNo').onclick=()=>{$('addForm').hidden=true;$('addOpen').hidden=false};
+$('addYes').onclick=addPerson;
+$('whoOk').onclick=()=>{const v=$('whoIn').value.trim();if(!v)return;S.who=v;ls.set('who',v);$('whoLbl').textContent=v;show('order')};
+$('whoChange').onclick=()=>{S.who='';$('whoIn').value=ls.get('who','');show('order')};
+$('apiOk').onclick=()=>{S.api=$('apiIn').value.trim();ls.set('api',S.api);msg('Адресу збережено.',true);load()};
+$('sheetOk').onclick=async()=>{try{await api({a:'sheet',url:$('sheetIn').value.trim(),pin:$('pinIn').value});$('pinIn').value='';msg('Таблицю перемкнено.',true);load()}catch(e){msg(e.message)}};
+
+$('whoLbl').textContent=S.who;
+show(S.api||GAS?'order':'set');if(GAS)$('apiIn').closest('.card').hidden=true;
+setDay(S.day);
+}
+</script>
+</body>
+</html>

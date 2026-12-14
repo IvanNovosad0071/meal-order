@@ -1,0 +1,1 @@
+window.MEAL_API="";
