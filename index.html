@@ -115,7 +115,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100
     </div>
     <div class="card">
       <h2>4. Хто <span id="selCount"></span></h2>
-      <input id="q" type="search" placeholder="Пошук за прізвищем">
+      <input id="q" type="search" placeholder="Пошук за прізвищем або посадою">
       <div class="row">
         <button class="link" id="mine">Вибрати моїх (як минулого разу)</button>
         <button class="link" id="none">Зняти все</button>
@@ -255,7 +255,7 @@ function renderPeople(){
   const list=people().filter(p=>!q||(p.n+' '+p.p).toLowerCase().includes(q));
   if(!S.data){$('people').innerHTML='<p class="muted">Немає даних з таблиці.</p>';return}
   $('people').innerHTML=list.map(p=>{const has=Object.keys(p.m).length>0;
-    return '<label class="person'+(has?' has':'')+'"><input type="checkbox" data-n="'+esc(p.n)+'"'+(S.sel.has(p.n)?' checked':'')+'><div><div class="n">'+esc(p.n)+(has?'<span class="done">замовлено</span>':'')+'</div><div>'+tags(p)+'</div></div></label>'}).join('')||'<p class="muted">Нікого не знайдено.</p>';
+    return '<label class="person'+(has?' has':'')+'"><input type="checkbox" data-n="'+esc(p.n)+'"'+(S.sel.has(p.n)?' checked':'')+'><div><div class="n">'+esc(p.n)+(has?'<span class="done">замовлено</span>':'')+'</div><div class="p">'+esc(p.p)+'</div><div>'+tags(p)+'</div></div></label>'}).join('')||'<p class="muted">Нікого не знайдено.</p>';
   $('selCount').textContent=S.sel.size?'(вибрано '+S.sel.size+')':'';
 }
 function vb(n){const pl=places().find(p=>p.name===n),bg=pl&&pl.bg&&pl.bg!=='#ffffff'?pl.bg:'var(--gs)',fg=pl&&pl.bg&&pl.bg!=='#ffffff'?(pl.fg||'#000'):'var(--g)';
@@ -269,7 +269,7 @@ function renderSum(){
   $('sumTbl').innerHTML='<table class="rep"><thead><tr><th>Село</th>'+MEALS.map(([,t])=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+
     names.map(n=>'<tr><td>'+vb(n)+'</td>'+MEALS.map(([k])=>'<td>'+(pl[n][k]||'')+'</td>').join('')+'</tr>').join('')+
     '<tr class="tot"><td>Усього</td>'+MEALS.map(([k])=>'<td>'+T[k]+'</td>').join('')+'</tr></tbody></table>';
-  $('sumList').innerHTML=names.map(n=>'<div class="vil"><b>'+vb(n)+'</b>'+MEALS.filter(([k])=>pl[n].who[k]).map(([k,t])=>'<div class="ml">'+t+' · '+pl[n][k]+'</div><ol>'+pl[n].who[k].map(p=>'<li>'+esc(p.n)+(p.w[k]&&p.w[k]!=='з таблиці'?'<span>замовив(ла) '+esc(p.w[k])+'</span>':'')+'</li>').join('')+'</ol>').join('')+'</div>').join('');
+  $('sumList').innerHTML=names.map(n=>'<div class="vil"><b>'+vb(n)+'</b>'+MEALS.filter(([k])=>pl[n].who[k]).map(([k,t])=>'<div class="ml">'+t+' · '+pl[n][k]+'</div><ol>'+pl[n].who[k].map(p=>'<li>'+esc(p.n)+'<span>'+esc(p.p)+(p.w[k]&&p.w[k]!=='з таблиці'?' · замовив(ла) '+esc(p.w[k]):'')+'</span></li>').join('')+'</ol>').join('')+'</div>').join('');
 }
 function render(){renderMeals();renderPlaces();renderPeople();renderSum()}
 
