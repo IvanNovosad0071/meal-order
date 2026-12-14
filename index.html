@@ -151,14 +151,7 @@ tfoot th{border-bottom:0}
       <button class="btn main" style="width:100%;margin-top:10px" id="apiOk">Зберегти</button>
       <p class="muted" style="margin-bottom:0">Зазвичай уже вписана. Міняти треба, лише якщо скрипт розгорнули заново.</p>
     </div>
-    <div class="card">
-      <h2>Таблиця нового місяця</h2>
-      <input id="sheetIn" type="text" placeholder="Посилання на Google-таблицю">
-      <input id="pinIn" type="password" inputmode="numeric" placeholder="PIN адміністратора" style="margin-top:8px">
-      <button class="btn main" style="width:100%;margin-top:10px" id="sheetOk">Перемкнути таблицю</button>
-      <p class="muted" style="margin-bottom:0">Таблиця має бути доступна власнику скрипта.</p>
-    </div>
-  </section>
+    </section>
 </main>
 
 <div class="bar" id="bar" hidden><div class="in">
@@ -195,9 +188,11 @@ async function api(body,get){
   if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(j=>j&&j.error?rej(new Error(j.error)):res(j)).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).api(body||get));
   if(!S.api)throw new Error('Не вказано адресу скрипта. Відкрийте «Налаштування».');
   let r;
+  try{
   if(get){const u=new URL(S.api);Object.entries(get).forEach(([k,v])=>u.searchParams.set(k,v));r=await fetch(u,{redirect:'follow'})}
   else r=await fetch(S.api,{method:'POST',body:JSON.stringify(body),redirect:'follow'});
-  const j=await r.json();
+  }catch(e){throw new Error('Немає зв\'язку зі скриптом Google. Перевірте, що в розгортанні «Хто має доступ: Усі» і розгорнуто новий Code.gs.')}
+  let j;try{j=await r.json()}catch(e){throw new Error('Скрипт відповів не тим. Перевірте, що розгорнуто новий Code.gs.')}
   if(j.error)throw new Error(j.error);
   return j;
 }
@@ -306,7 +301,6 @@ $('addYes').onclick=addPerson;
 $('whoOk').onclick=()=>{const v=$('whoIn').value.trim();if(!v)return;S.who=v;ls.set('who',v);$('whoLbl').textContent=v;show('order')};
 $('whoChange').onclick=()=>{S.who='';$('whoIn').value=ls.get('who','');show('order')};
 $('apiOk').onclick=()=>{S.api=$('apiIn').value.trim();ls.set('api',S.api);msg('Адресу збережено.',true);load()};
-$('sheetOk').onclick=async()=>{try{await api({a:'sheet',url:$('sheetIn').value.trim(),pin:$('pinIn').value});$('pinIn').value='';msg('Таблицю перемкнено.',true);load()}catch(e){msg(e.message)}};
 
 $('whoLbl').textContent=S.who;
 show(S.api||GAS?'order':'set');if(GAS)$('apiIn').closest('.card').hidden=true;
