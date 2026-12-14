@@ -196,7 +196,12 @@ function jsonp(payload){return new Promise((res,rej)=>{
 async function api(body,get){
   if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(j=>j&&j.error?rej(new Error(j.error)):res(j)).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).api(body||get));
   if(!S.api)throw new Error('Не вказано адресу скрипта. Відкрийте «Налаштування».');
-  const j=await jsonp(body||get);
+  let j;
+  try{ // спершу звичайний запит (працює і зі старим скриптом)
+    const p=body||get,u=new URL(S.api);
+    const r=p.a==='day'?await fetch((u.searchParams.set('a','day'),u.searchParams.set('tab',p.tab),u)):await fetch(S.api,{method:'POST',body:JSON.stringify(p)});
+    j=await r.json();
+  }catch(e){j=await jsonp(body||get)}
   if(j&&j.error)throw new Error(j.error);
   return j;
 }
