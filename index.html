@@ -176,7 +176,7 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 const tabOf=s=>{const [y,m,d]=s.split('-');return d+'.'+m};
 
 const qp=new URLSearchParams(location.search);
-const API='https://script.google.com/macros/s/AKfycbxWtEz-qEN6ZaGirx5isOQhdbTokDdqGpHug__vWzqYhZ32ofuuWvEPUgqPjuCeEpOOGQ/exec';
+const API='https://script.google.com/macros/s/AKfycbw6MTIARZW-v_zISkSQdyfGBkth6gSRuy_JMtz-NXq-PREWsPby_4O_TFyRZxBMHCyGcQ/exec';
 const S={api:qp.get('api')||API,day:addDays(0),data:null,meals:new Set(ls.get('meals',[])),sel:new Set(),who:ls.get('who',''),view:'order',busy:false,req:0};
 
 function msg(t,ok){$('msg').innerHTML=t?'<div class="msg '+(ok?'ok':'err')+'">'+esc(t)+'</div>':'';if(t)scrollTo(0,0)}
