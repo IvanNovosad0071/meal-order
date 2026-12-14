@@ -82,7 +82,7 @@ tfoot th{border-bottom:0}
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-v="order">Замовити</button>
     <button role="tab" aria-selected="false" data-v="sum">Зведення</button>
-    <button role="tab" aria-selected="false" data-v="set">Налаштування</button>
+    
   </div>
 </div></header>
 
@@ -164,7 +164,6 @@ tfoot th{border-bottom:0}
   <div class="in"><button class="btn ghost" id="ovNo">Ні</button><button class="btn main" id="ovYes">Так</button></div>
 </div></div>
 
-<script src="config.js"></script>
 <script>
 {
 const MEALS=[['b','Сніданок'],['l','Обід'],['v','Вечеря'],['p','Пайок']];
@@ -177,8 +176,8 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 const tabOf=s=>{const [y,m,d]=s.split('-');return d+'.'+m};
 
 const qp=new URLSearchParams(location.search);
-if(qp.get('api'))ls.set('api',qp.get('api'));
-const S={api:ls.get('api','')||(window.MEAL_API||''),day:addDays(0),data:null,meals:new Set(ls.get('meals',[])),sel:new Set(),who:ls.get('who',''),view:'order',busy:false,req:0};
+const API='https://script.google.com/macros/s/AKfycbxWtEz-qEN6ZaGirx5isOQhdbTokDdqGpHug__vWzqYhZ32ofuuWvEPUgqPjuCeEpOOGQ/exec';
+const S={api:qp.get('api')||API,day:addDays(0),data:null,meals:new Set(ls.get('meals',[])),sel:new Set(),who:ls.get('who',''),view:'order',busy:false,req:0};
 
 function msg(t,ok){$('msg').innerHTML=t?'<div class="msg '+(ok?'ok':'err')+'">'+esc(t)+'</div>':'';if(t)scrollTo(0,0)}
 function ask(text){return new Promise(res=>{$('ovText').textContent=text;$('ov').hidden=false;const done=v=>{$('ov').hidden=true;$('ovYes').onclick=$('ovNo').onclick=null;res(v)};$('ovYes').onclick=()=>done(true);$('ovNo').onclick=()=>done(false)})}
@@ -195,8 +194,7 @@ function jsonp(payload){return new Promise((res,rej)=>{
 })}
 async function api(body,get){
   if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(j=>j&&j.error?rej(new Error(j.error)):res(j)).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).api(body||get));
-  if(!S.api)throw new Error('Не вказано адресу скрипта. Відкрийте «Налаштування».');
-  let j;
+    let j;
   try{ // спершу звичайний запит (працює і зі старим скриптом)
     const p=body||get,u=new URL(S.api);
     const r=p.a==='day'?await fetch((u.searchParams.set('a','day'),u.searchParams.set('tab',p.tab),u)):await fetch(S.api,{method:'POST',body:JSON.stringify(p)});
@@ -231,7 +229,8 @@ async function load(quiet){
     S.data=d;
     $('st').textContent=d.missing?'· вкладки '+d.tab+' немає':'· оновлено '+new Date().toTimeString().slice(0,5);
     if(d.missing)msg('У таблиці немає вкладки '+d.tab+'. Спершу створіть її в таблиці.');else if($('msg').querySelector('.err'))msg('');
-  }catch(e){if(my!==S.req)return;S.data=null;$('st').textContent='· немає зв\'язку';msg(e.message)}
+  }catch(e){if(my!==S.req)return;if(quiet&&S.data)return;S.data=null;$('st').textContent='· немає зв\'язку';
+    $('msg').innerHTML='<div class="msg err">Не вдалося з\'єднатися з таблицею. Перевірте інтернет і спробуйте ще раз.<br><button class="btn main" id="retry" style="margin-top:8px;width:100%">Спробувати ще раз</button></div>';$('retry').onclick=()=>{msg('');load()}}
   $('people').classList.remove('load');
   if(quiet){const pos=scrollY;renderPeople();renderSum();renderPlacesKeep();scrollTo(0,pos)}else render();
 }
@@ -312,7 +311,7 @@ $('whoChange').onclick=()=>{S.who='';$('whoIn').value=ls.get('who','');show('ord
 $('apiOk').onclick=()=>{S.api=$('apiIn').value.trim();ls.set('api',S.api);msg('Адресу збережено.',true);load()};
 
 $('whoLbl').textContent=S.who;
-show(S.api||GAS?'order':'set');if(GAS)$('apiIn').closest('.card').hidden=true;
+show('order');if(GAS)$('apiIn').closest('.card').hidden=true;
 setDay(S.day);
 }
 </script>
