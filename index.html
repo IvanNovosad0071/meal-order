@@ -273,7 +273,7 @@ function renderSum(){sheetLink();
   $('sumTbl').innerHTML='<table class="rep"><thead><tr><th>Село</th>'+MEALS.map(([,t])=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+
     names.map(n=>'<tr><td>'+vb(n)+'</td>'+MEALS.map(([k])=>'<td>'+(pl[n][k]||'')+'</td>').join('')+'</tr>').join('')+
     '<tr class="tot"><td>Усього</td>'+MEALS.map(([k])=>'<td>'+T[k]+'</td>').join('')+'</tr></tbody></table>';
-  $('sumList').innerHTML=names.map(n=>'<div class="vil"><b>'+vb(n)+'</b>'+MEALS.filter(([k])=>pl[n].who[k]).map(([k,t])=>'<div class="ml">'+t+' · '+pl[n][k]+'</div><ol>'+pl[n].who[k].map(p=>'<li>'+esc(p.n)+'<span>'+esc(p.p)+(p.w[k]&&p.w[k]!=='з таблиці'?' · замовив(ла) '+esc(p.w[k]):'')+'</span></li>').join('')+'</ol>').join('')+'</div>').join('');
+  $('sumList').innerHTML=names.map(n=>'<div class="vil"><b>'+vb(n)+'</b>'+MEALS.filter(([k])=>pl[n].who[k]).map(([k,t])=>'<div class="ml">'+t+' · '+pl[n][k]+'</div><ol>'+pl[n].who[k].map(p=>'<li>'+esc(p.n)+(p.w[k]&&p.w[k]!=='з таблиці'?'<span>замовив(ла) '+esc(p.w[k])+'</span>':'')+'</li>').join('')+'</ol>').join('')+'</div>').join('');
 }
 function render(){renderMeals();renderPlaces();renderPeople();renderSum()}
 
