@@ -116,8 +116,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100
     <div class="card">
       <h2>4. Хто <span id="selCount"></span></h2>
       <input id="q" type="search" placeholder="Пошук за прізвищем або посадою">
-      <div class="row">
-        <button class="link" id="mine">Вибрати моїх (як минулого разу)</button>
+      <div class="row" style="justify-content:flex-end">
         <button class="link" id="none">Зняти все</button>
       </div>
       <div id="people"><p class="muted">Завантаження…</p></div>
@@ -329,7 +328,6 @@ document.addEventListener('click',e=>{
 $('people').addEventListener('change',e=>{const c=e.target;if(!c.dataset.n)return;c.checked?S.sel.add(c.dataset.n):S.sel.delete(c.dataset.n);$('selCount').textContent=S.sel.size?'(вибрано '+S.sel.size+')':''});
 $('q').oninput=renderPeople;
 $('dayIn').onchange=e=>setDay(e.target.value);$('dayIn2').onchange=e=>setDay(e.target.value);
-$('mine').onclick=()=>{const names=new Set(people().map(p=>p.n));ls.get('mine',[]).forEach(n=>names.has(n)&&S.sel.add(n));renderPeople()};
 $('none').onclick=()=>{S.sel.clear();renderPeople()};
 $('saveBtn').onclick=()=>save(false);$('cancelBtn').onclick=()=>save(true);
 $('addOpen').onclick=()=>{$('addForm').hidden=false;$('addOpen').hidden=true;$('addN').focus()};
