@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Друк замовлень</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;margin:16px;color:#000}
+  h1{font-size:20px;margin:0 0 4px}
+  .sum{font-weight:bold;margin:0 0 12px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{border:1px solid #000;padding:5px 6px}
+  th{background:#b6d7a8}
+  td.c{text-align:center;width:28px}
+  td.meal{text-align:center;font-weight:bold}
+  tr.has td.meal:not(:empty){background:#ffe599}
+  td.sig{width:140px}
+  tr{height:28px;page-break-inside:avoid}
+  .bar{margin-bottom:12px}
+  .bar button{font-size:16px;padding:8px 16px;background:#388e3c;color:#fff;border:0;border-radius:8px;cursor:pointer}
+  #msg{color:#555}
+  @media print{.bar{display:none}body{margin:0}th,tr.has td.meal:not(:empty){-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+  @page{size:A4 portrait;margin:10mm}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">🖨 Друкувати</button> <span id="msg">Завантаження списку…</span></div>
+<div id="out"></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbw6MTIARZW-v_zISkSQdyfGBkth6gSRuy_JMtz-NXq-PREWsPby_4O_TFyRZxBMHCyGcQ/exec';
+const MEALS=[['b','Сніданок'],['l','Обід'],['v','Вечеря'],['p','Пайок']];
+const q=new URLSearchParams(location.search);
+const day=q.get('d')||'', meal=q.get('m')||'Усе разом';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function jsonp(){return new Promise((res,rej)=>{
+  const cb='cb'+Date.now(),u=new URL(API),sc=document.createElement('script');
+  u.searchParams.set('cb',cb);u.searchParams.set('a','day');u.searchParams.set('tab',day);
+  window[cb]=j=>{delete window[cb];sc.remove();res(j)};
+  sc.onerror=()=>rej(new Error('Немає зв\'язку зі скриптом Google'));
+  sc.src=u.toString();document.head.appendChild(sc);
+})}
+async function load(){
+  let j;
+  try{const u=new URL(API);u.searchParams.set('a','day');u.searchParams.set('tab',day);j=await (await fetch(u)).json()}
+  catch(e){j=await jsonp()}
+  if(!j||j.error||j.missing)throw new Error(j&&j.error||('Немає аркуша '+day));
+  return j;
+}
+load().then(j=>{
+  const cols=MEALS.filter(m=>meal==='Усе разом'||m[1]===meal);
+  let portions=0;
+  const rows=j.people.map((p,i)=>{
+    const cells=cols.map(c=>{const v=p.m[c[0]]||'';if(v)portions++;return '<td class="meal">'+esc(v)+'</td>'}).join('');
+    const has=cols.some(c=>p.m[c[0]]);
+    return '<tr class="'+(has?'has':'')+'"><td class="c">'+(i+1)+'</td><td>'+esc(p.n)+'</td><td>'+esc(p.p)+'</td>'+cells+'<td class="sig"></td></tr>';
+  }).join('');
+  document.getElementById('out').innerHTML=
+    '<h1>Харчування на '+esc(day)+' — '+esc(meal)+'</h1>'+
+    '<p class="sum">Людей у списку: '+j.people.length+'&nbsp;&nbsp; Порцій: '+portions+'</p>'+
+    '<table><thead><tr><th>№</th><th>Прізвище, ім\'я, по-батькові</th><th>Посада</th>'+
+    cols.map(c=>'<th>'+c[1]+'</th>').join('')+'<th>Підпис</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  document.getElementById('msg').textContent='';
+  document.title='Харчування '+day+' — '+meal;
+  setTimeout(()=>print(),300);
+}).catch(e=>{document.getElementById('msg').textContent='Помилка: '+e.message});
+</script>
+</body>
+</html>
