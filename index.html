@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Замовлення харчування</title>
-<meta name="theme-color" content="#2e7d32">
+<meta name="theme-color" content="#1f4d2b">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE  everyday canteen order slip for field staff: plain, quick, certain
@@ -76,13 +76,43 @@ tfoot th{border-bottom:0}
 .load{opacity:.6;pointer-events:none}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .vb{display:inline-block;font-weight:700;border-radius:6px;padding:2px 9px;border:1px solid rgba(0,0,0,.12)}.vil b .vb{font-size:17px}
+/* ---- Агро-стиль «Пшеничне поле» ---- */
+:root{color-scheme:light;--bg:#f6f1e4;--card:#fff;--ink:#26331f;--mute:#7c7a66;--g:#2f6b37;--gh:#1f4d2b;--gs:#eef3e2;--line:#eadfba;--gold:#c9a227;--goldl:#fbf4dc}
+header{background:linear-gradient(180deg,#1f4d2b,#2f6b37);padding-top:14px;padding-bottom:12px}
+header:after{content:'';position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(110deg,#c9a227 0 8px,#e2c35a 8px 18px)}
+header h1{font-size:24px;letter-spacing:.2px}
+.tabs button{font-size:16px;font-weight:700}.tabs button[aria-selected=true]{border-color:#e2c35a;color:#fff}
+.card{border-radius:20px;padding:14px;border:2px solid var(--line);box-shadow:0 6px 16px rgba(90,70,10,.07)}
+.card h2{font-size:13px;font-weight:700;color:#8a7a3a;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.chip{border:2px solid var(--line);border-radius:14px;padding:10px 16px;min-height:48px;font-size:16px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+#quick,#quick2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#quick .chip,#quick2 .chip{padding:10px 2px;font-weight:700}
+#meals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#meals .chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 2px;border-radius:18px;font-size:14px;font-weight:700}
+#meals .chip i{font-style:normal;font-size:30px;line-height:1.1}
+#meals .chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#26331f}
+select,input[type=text],input[type=date],input[type=search]{border:2px solid var(--line);border-radius:14px;min-height:50px;font-size:17px}
+.person{align-items:center;padding:12px 10px;border:2px solid transparent;border-bottom:1px solid var(--line);border-radius:16px}
+.person .n{font-size:17px;font-weight:700}
+.person input{width:28px;height:28px;margin-top:0}
+.person:has(input:checked){border-color:var(--g);background:var(--gs)}
+.person.has{background:var(--goldl)}
+.done{background:var(--gold);color:#26331f}
+.tag{background:var(--goldl);color:#6d5d1d}
+.bar{background:rgba(246,241,228,.96);border-top:0}
+.btn{border-radius:18px;min-height:56px;font-size:18px}
+.btn.main{background:var(--gh);box-shadow:0 4px 0 #14361e}
+.btn.sec{border-width:2px}.btn.ghost{border-width:2px}
+.addp{border-radius:16px;border-color:var(--gold);background:var(--goldl);color:#6d5d1d}
+.stt div{background:var(--goldl)}.stt b{color:var(--g)}
+@media(prefers-color-scheme:dark){:root{color-scheme:light}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header><div class="hin">
   <h1>Замовлення харчування</h1>
-  <small>База Людвище · <span id="hdrDay">…</span> <span id="st"></span></small>
+  <small>🌾 База Людвище · <span id="hdrDay">…</span> <span id="st"></span></small>
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-v="order">Замовити</button>
     <button role="tab" aria-selected="false" data-v="sum">Зведення</button>
@@ -261,7 +291,8 @@ setInterval(()=>load(true),20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
 function places(){return (S.data&&S.data.places)||[]}
 function people(){return (S.data&&S.data.people)||[]}
-function renderMeals(){$('meals').innerHTML=MEALS.map(([k,t])=>'<button class="chip" data-m="'+k+'" aria-pressed="'+S.meals.has(k)+'">'+t+'</button>').join('')}
+const MICON={b:'🍳',l:'🍲',v:'🍽',p:'🎒'};
+function renderMeals(){$('meals').innerHTML=MEALS.map(([k,t])=>'<button class="chip" data-m="'+k+'" aria-pressed="'+S.meals.has(k)+'"><i>'+(MICON[k]||'')+'</i>'+t+'</button>').join('')}
 function renderPlaces(){
   const cur=$('place').value||ls.get('place','');
   $('place').innerHTML='<option value="">— оберіть —</option>'+places().map(p=>'<option'+(p.name===cur?' selected':'')+'>'+esc(p.name)+'</option>').join('');
