@@ -31,6 +31,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .rep table{font-size:14px}.rep td,.rep th{padding:6px 3px}.rep td:first-child{white-space:normal}
 .rep .tot td{font-weight:700;border-bottom:0}
 .card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.stt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.stt div{background:#f1f8e9;border-radius:10px;padding:8px;text-align:center}.stt b{display:block;font-size:20px;color:#2e7d32}.stt small{color:var(--mute)}
+.stl{width:100%;border-collapse:collapse;font-size:13px}.stl td{padding:4px 2px;border-top:1px solid #eee}.stl td:nth-child(2),.stl td:nth-child(3){text-align:right;color:var(--mute);white-space:nowrap}
 .card h2{font-size:15px;margin:0 0 8px;color:var(--mute);font-weight:500}
 @media(min-width:700px){main{padding-top:20px}.card{padding:16px 18px;border-radius:14px}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -147,6 +149,10 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100
       <h2>Хто де їсть</h2>
       <div id="sumList"></div>
     </div>
+    <div class="card" id="statCard" hidden>
+      <h2>📊 Хто заходив у застосунок</h2>
+      <div id="statBody" class="muted">Завантажую…</div>
+    </div>
   </section>
 
   <section id="vSet" hidden>
@@ -209,8 +215,19 @@ async function api(body,get){
   return j;
 }
 
+const isAdmin=()=>/^новосад\s+іван/i.test((S.who||'').trim());
+async function renderStats(){
+  const c=$('statCard');c.hidden=!isAdmin();if(c.hidden)return;
+  try{const j=await api({a:'stats'});
+    const box=(t,o)=>'<div><b>'+o.people+'</b><small>'+t+'<br>людей · '+o.visits+' входів</small></div>';
+    $('statBody').innerHTML='<div class="stt">'+box('Сьогодні',j.today)+box('За 7 днів',j.week)+box('Усього',j.all)+'</div>'+
+      (j.users.length?'<table class="stl">'+j.users.map(u=>'<tr><td>'+esc(u.n)+'</td><td>'+u.c+' р.</td><td>'+esc(u.last)+'</td></tr>').join('')+'</table>':'<p class="muted">Ще ніхто не заходив.</p>');
+  }catch(e){$('statBody').textContent='Статистика буде після оновлення скрипта Google.'}
+}
+let visited=false;
+function visit(){if(visited||!S.who)return;visited=true;api({a:'visit',who:S.who}).catch(()=>{})}
 function show(v){
-  S.view=v;
+  S.view=v;if(v==='sum')renderStats();if(S.who)visit();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   const noWho=!S.who&&v!=='set';
   $('vWho').hidden=!noWho;$('vOrder').hidden=noWho||v!=='order';$('vSum').hidden=noWho||v!=='sum';$('vSet').hidden=v!=='set';
