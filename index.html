@@ -291,7 +291,7 @@ setInterval(()=>load(true),20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
 function places(){return (S.data&&S.data.places)||[]}
 function people(){return (S.data&&S.data.people)||[]}
-const MICON={b:'🍳',l:'🍲',v:'🍽',p:'🎒'};
+const MICON={b:'🍳',l:'🍲',v:'🍽',p:'🌭'};
 function renderMeals(){$('meals').innerHTML=MEALS.map(([k,t])=>'<button class="chip" data-m="'+k+'" aria-pressed="'+S.meals.has(k)+'"><i>'+(MICON[k]||'')+'</i>'+t+'</button>').join('')}
 function renderPlaces(){
   const cur=$('place').value||ls.get('place','');
